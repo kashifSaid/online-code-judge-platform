@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>{{ exam.title }} (Code: {{ exam.access_code }})</h2>
+        {% if user.role in ['teacher', 'admin'] %}
+        <div>
+            <form method="post" action="/tests/{{ exam.id }}/release" style="display:inline;">
+                <button class="btn btn-green" type="submit">Release Final Results</button>
+            </form>
+            <a class="btn btn-amber" href="/tests/{{ exam.id }}/export.csv">Export CSV</a>
+        </div>
+        {% endif %}
+    </div>
+    <p><strong>Duration:</strong> {{ exam.duration_minutes }} mins | <strong>Scoring:</strong> {{ exam.scoring_mode }} ({{ (exam.testcase_weight*100)|int }}% Test Cases + {{ (exam.ai_weight*100)|int }}% AI) | <strong>Results Released:</strong> {{ exam.results_released }}</p>
+    <h3>Test Problems</h3>
+    <table>
+        <tr><th>#</th><th>Title</th><th>Action</th></tr>
+        {% for p in problems %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ p.title }}</td>
+            <td><a class="btn" href="/problems/{{ p.id }}?test_id={{ exam.id }}">Solve Problem</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h3>Test Submissions</h3>
+    <table>
+        <tr><th>ID</th><th>Student</th><th>Problem</th><th>Verdict</th><th>Passed</th><th>Final Score</th><th>Flagged</th><th>Inspect</th></tr>
+        {% for s in submissions %}
+        <tr>
+            <td>#{{ s.id }}</td>
+            <td>{{ user_map.get(s.user_id, s.user_id) }}</td>
+            <td>{{ prob_map.get(s.problem_id, s.problem_id) }}</td>
+            <td>{{ s.verdict }}</td>
+            <td>{{ s.passed_count }}/{{ s.total_count }}</td>
+            <td>
+                {% if user.role == 'student' and not exam.results_released %}
+                    Pending Release
+                {% else %}
+                    <strong>{{ s.final_score }}</strong>
+                {% endif %}
+            </td>
+            <td>{% if s.ai_flagged %}<span class="badge badge-err">Flagged</span>{% else %}-{% endif %}</td>
+            <td><a class="btn btn-gray" href="/submissions/{{ s.id }}">View</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

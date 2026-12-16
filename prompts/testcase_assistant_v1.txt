@@ -1,0 +1,7 @@
+Generate 3 diverse edge-case inputs for the following programming problem.
+Output ONLY a JSON array of input strings, e.g. ["input1", "input2", "input3"].
+
+Problem: {title}
+Description: {description}
+Input Format: {input_format}
+Constraints: {constraints}

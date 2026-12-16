@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Code Judge Platform</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #222; }
+        nav { background: #1e293b; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+        nav a { color: #e2e8f0; text-decoration: none; margin-left: 16px; font-weight: bold; }
+        nav a:hover { color: #fff; }
+        .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f8fafc; }
+        .btn { display: inline-block; background: #2563eb; color: #fff; padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; font-size: 14px; }
+        .btn-green { background: #16a34a; }
+        .btn-amber { background: #d97706; }
+        .btn-gray { background: #475569; }
+        .badge { padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .badge-ok { background: #dcfce7; color: #166534; }
+        .badge-err { background: #fee2e2; color: #991b1b; }
+        .badge-warn { background: #fef3c7; color: #92400e; }
+        .alert-ok { background: #dcfce7; color: #166534; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+        .alert-err { background: #fee2e2; color: #991b1b; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+        input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 5px; box-sizing: border-box; font-family: inherit; }
+        textarea.code { font-family: Consolas, monospace; background: #0f172a; color: #f8fafc; min-height: 200px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div><strong>Online Code Judge</strong></div>
+        <div>
+            {% if user %}
+                <a href="/dashboard">Dashboard</a>
+                {% if user.role in ['teacher', 'admin'] %}
+                    <a href="/problems/new">+ New Problem</a>
+                    <a href="/tests/new">+ New Test</a>
+                {% endif %}
+                {% if user.role == 'admin' %}
+                    <a href="/admin/users">Manage Users</a>
+                {% endif %}
+                <span style="margin-left:16px; color:#94a3b8;">({{ user.name }} - {{ user.role }})</span>
+                <a href="/logout">Logout</a>
+            {% else %}
+                <a href="/login">Login</a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="container">
+        {% if msg %}<div class="alert-ok">{{ msg }}</div>{% endif %}
+        {% if error %}<div class="alert-err">{{ error }}</div>{% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

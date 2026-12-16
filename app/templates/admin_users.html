@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>Admin: User Role &amp; Account Management</h2>
+    <table>
+        <tr><th>ID</th><th>Name</th><th>Email</th><th>Verified</th><th>Role</th><th>Active</th><th>Action</th></tr>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.name }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.is_verified }}</td>
+            <form method="post" action="/admin/users/{{ u.id }}/role">
+                <td>
+                    <select name="role" style="margin:0;">
+                        <option value="student" {% if u.role == 'student' %}selected{% endif %}>student</option>
+                        <option value="teacher" {% if u.role == 'teacher' %}selected{% endif %}>teacher</option>
+                        <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+                    </select>
+                </td>
+                <td>
+                    <select name="is_active" style="margin:0;">
+                        <option value="true" {% if u.is_active %}selected{% endif %}>Active</option>
+                        <option value="false" {% if not u.is_active %}selected{% endif %}>Disabled</option>
+                    </select>
+                </td>
+                <td><button class="btn" type="submit">Save</button></td>
+            </form>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

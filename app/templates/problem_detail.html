@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>{{ problem.title }}</h2>
+        <div>
+            {% if user.role in ['teacher', 'admin'] %}
+                <form method="post" action="/problems/{{ problem.id }}/verify-reference" style="display:inline;">
+                    <button class="btn btn-amber" type="submit">Verify Reference Solution</button>
+                </form>
+                <form method="post" action="/problems/{{ problem.id }}/publish" style="display:inline;">
+                    <button class="btn btn-green" type="submit">Publish Problem</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+    <p>{{ problem.description }}</p>
+    <p><strong>Input Format:</strong> {{ problem.input_format }} | <strong>Output Format:</strong> {{ problem.output_format }} | <strong>Constraints:</strong> {{ problem.constraints }}</p>
+    <p><strong>Limits:</strong> {{ problem.time_limit_sec }}s / {{ problem.memory_limit_mb }}MB | <strong>Comparison:</strong> {{ problem.comparison_mode }}</p>
+
+    <h4>Public Sample Test Cases</h4>
+    <table>
+        <tr><th>#</th><th>Input</th><th>Expected Output</th></tr>
+        {% for tc in public_cases %}
+        <tr><td>{{ loop.index }}</td><td><pre>{{ tc.input_data }}</pre></td><td><pre>{{ tc.expected_output }}</pre></td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% if user.role in ['teacher', 'admin'] %}
+<div class="card">
+    <h3>Teacher Controls: Hidden Test Cases ({{ hidden_cases|length }}) &amp; AI Assistant</h3>
+    <form method="post" action="/problems/{{ problem.id }}/add-testcase">
+        <div class="grid-2">
+            <div>
+                <label>New Test Input</label>
+                <textarea name="input_data" rows="2" required></textarea>
+            </div>
+            <div>
+                <label>Expected Output</label>
+                <textarea name="expected_output" rows="2" required></textarea>
+            </div>
+        </div>
+        <label>Visibility</label>
+        <select name="is_public">
+            <option value="false">Hidden Test Case</option>
+            <option value="true">Public Sample Case</option>
+        </select>
+        <button class="btn" type="submit">Add Test Case</button>
+        <button class="btn btn-amber" type="button" onclick="generateAiCases()">AI Suggest Edge Cases</button>
+    </form>
+    <pre id="ai-suggestions" style="background:#f8fafc; padding:10px; display:none;"></pre>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Code Editor &amp; Submission</h3>
+    <form id="codeForm" method="post" action="/problems/{{ problem.id }}/submit">
+        <input type="hidden" name="test_id" value="{{ test_id }}">
+        <label>Language</label>
+        <select id="langSelect" name="language" onchange="loadStarter()">
+            <option value="python">Python 3</option>
+            <option value="cpp">C++ (g++)</option>
+            <option value="js">JavaScript (Node.js)</option>
+        </select>
+        <label>Source Code</label>
+        <textarea id="codeArea" name="code" class="code" required>{{ problem.starter_python }}</textarea>
+        <label>Optional Custom Input (for Sample Run only)</label>
+        <textarea id="customInput" rows="2" placeholder="Leave blank to run against public sample test cases"></textarea>
+        <button class="btn btn-gray" type="button" onclick="runSample()">Run Sample / Custom Input</button>
+        <button class="btn btn-green" type="submit">Submit Solution</button>
+    </form>
+    <div id="sampleOutput" style="margin-top:16px;"></div>
+</div>
+
+<script>
+const starters = {
+    python: {{ problem.starter_python | tojson }},
+    cpp: {{ problem.starter_cpp | tojson }},
+    js: {{ problem.starter_js | tojson }}
+};
+function loadStarter() {
+    const lang = document.getElementById('langSelect').value;
+    document.getElementById('codeArea').value = starters[lang] || '';
+}
+async function runSample() {
+    const outDiv = document.getElementById('sampleOutput');
+    outDiv.innerHTML = 'Running in sandbox...';
+    const formData = new FormData();
+    formData.append('language', document.getElementById('langSelect').value);
+    formData.append('code', document.getElementById('codeArea').value);
+    formData.append('custom_input', document.getElementById('customInput').value);
+    const resp = await fetch('/problems/{{ problem.id }}/run-sample', { method: 'POST', body: formData });
+    const data = await resp.json();
+    let html = '<table><tr><th>Case</th><th>Verdict</th><th>Input</th><th>Expected</th><th>Actual / Error</th></tr>';
+    for (const r of data.results) {
+        html += `<tr><td>${r.case}</td><td><strong>${r.verdict}</strong></td><td><pre>${r.input}</pre></td><td><pre>${r.expected}</pre></td><td><pre>${r.actual || r.stderr}</pre></td></tr>`;
+    }
+    html += '</table>';
+    outDiv.innerHTML = html;
+}
+async function generateAiCases() {
+    const pre = document.getElementById('ai-suggestions');
+    pre.style.display = 'block';
+    pre.textContent = 'Generating AI edge-case suggestions...';
+    const resp = await fetch('/problems/{{ problem.id }}/ai-generate-cases', { method: 'POST' });
+    const data = await resp.json();
+    pre.textContent = JSON.stringify(data.suggestions, null, 2);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>Submission #{{ sub.id }} — {{ problem.title if problem else '' }}</h2>
+    <p>
+        <strong>Language:</strong> {{ sub.language }} |
+        <strong>Status:</strong> {{ sub.status }} |
+        <strong>Verdict:</strong> <span class="badge {% if sub.verdict == 'Accepted' %}badge-ok{% else %}badge-err{% endif %}">{{ sub.verdict }}</span> |
+        <strong>Passed:</strong> {{ sub.passed_count }}/{{ sub.total_count }}
+    </p>
+    {% if results_released %}
+        <p><strong>Test Case Score:</strong> {{ sub.tc_score }} | <strong>AI Score:</strong> {{ sub.ai_score }} | <strong>Final Score:</strong> {{ sub.final_score }} {% if sub.ai_flagged %}<span class="badge badge-err">Flagged by AI</span>{% endif %}</p>
+        <p><strong>AI Feedback:</strong> {{ ai_feedback.get('reason', '') }} — {{ ai_feedback.get('feedback', '') }}</p>
+    {% else %}
+        <p><em>Detailed AI evaluation and final score will appear once the teacher releases test results.</em></p>
+    {% endif %}
+
+    {% if user.role in ['teacher', 'admin'] %}
+    <form method="post" action="/submissions/{{ sub.id }}/override" style="max-width:350px; margin-top:12px;">
+        <label>Manual Score Override (0 - 100)</label>
+        <input type="number" step="0.1" name="override_score" value="{{ sub.final_score }}" required>
+        <button class="btn btn-amber" type="submit">Apply Override</button>
+    </form>
+    {% endif %}
+
+    <h3>Submitted Code</h3>
+    <pre style="background:#0f172a; color:#f8fafc; padding:14px; border-radius:6px; overflow-x:auto;">{{ sub.code }}</pre>
+
+    <h3>Test Case Breakdown</h3>
+    <table>
+        <tr><th>Case #</th><th>Visibility</th><th>Verdict</th><th>Details</th></tr>
+        {% for c in case_results %}
+        <tr>
+            <td>{{ c.case }}</td>
+            <td>{{ 'Public' if c.public else 'Hidden' }}</td>
+            <td><strong>{{ c.verdict }}</strong></td>
+            <td>
+                {% if c.public %}
+                    Input: <code>{{ c.input }}</code> | Expected: <code>{{ c.expected }}</code> | Actual: <code>{{ c.actual }}</code>
+                {% else %}
+                    Hidden case details protected
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if sub.status in ['Queued', 'Running'] %}
+    <script>setTimeout(() => location.reload(), 2000);</script>
+    {% endif %}
+</div>
+{% endblock %}

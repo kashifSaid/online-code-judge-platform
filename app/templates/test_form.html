@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:700px; margin:auto;">
+    <h2>Create Timed Test / Exam</h2>
+    <form method="post" action="/tests/new">
+        <label>Test Title</label>
+        <input type="text" name="title" required>
+        <label>Access Code</label>
+        <input type="text" name="access_code" required>
+        <label>Duration (Minutes)</label>
+        <input type="number" name="duration_minutes" value="60" required>
+        <label>Scoring Mode</label>
+        <select name="scoring_mode">
+            <option value="partial">Partial Credit (Proportional to Passed Test Cases)</option>
+            <option value="all_or_nothing">All or Nothing</option>
+        </select>
+        <div class="grid-2">
+            <div><label>Test Case Weight (0 to 1)</label><input type="number" step="0.1" name="testcase_weight" value="0.8"></div>
+            <div><label>AI Quality Weight (0 to 1)</label><input type="number" step="0.1" name="ai_weight" value="0.2"></div>
+        </div>
+        <label>Select Problems</label>
+        {% for p in problems %}
+            <div><input type="checkbox" name="problem_ids" value="{{ p.id }}" style="width:auto;"> {{ p.title }}</div>
+        {% endfor %}
+        <br>
+        <button class="btn btn-green" type="submit">Create Test</button>
+    </form>
+</div>
+{% endblock %}

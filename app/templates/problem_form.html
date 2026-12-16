@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>Create New Programming Problem</h2>
+    <form method="post" action="/problems/new">
+        <label>Title</label>
+        <input type="text" name="title" required>
+        <label>Description</label>
+        <textarea name="description" rows="4" required></textarea>
+        <div class="grid-2">
+            <div><label>Input Format</label><input type="text" name="input_format"></div>
+            <div><label>Output Format</label><input type="text" name="output_format"></div>
+        </div>
+        <div class="grid-2">
+            <div><label>Constraints</label><input type="text" name="constraints"></div>
+            <div>
+                <label>Output Comparison Mode</label>
+                <select name="comparison_mode">
+                    <option value="trimmed">Trimmed Whitespace</option>
+                    <option value="exact">Exact Match</option>
+                    <option value="float">Floating Point Tolerance (1e-4)</option>
+                </select>
+            </div>
+        </div>
+        <div class="grid-2">
+            <div><label>Time Limit (sec)</label><input type="number" step="0.5" name="time_limit_sec" value="2.0"></div>
+            <div><label>Memory Limit (MB)</label><input type="number" name="memory_limit_mb" value="128"></div>
+        </div>
+        <label>Starter Code (Python)</label>
+        <textarea name="starter_python" rows="3"></textarea>
+        <label>Starter Code (C++)</label>
+        <textarea name="starter_cpp" rows="3"></textarea>
+        <label>Starter Code (JavaScript)</label>
+        <textarea name="starter_js" rows="3"></textarea>
+        <label>Reference Solution Language</label>
+        <select name="reference_language">
+            <option value="python">Python</option>
+            <option value="cpp">C++</option>
+            <option value="js">JavaScript</option>
+        </select>
+        <label>Reference Solution Code</label>
+        <textarea name="reference_solution" class="code" rows="5" required></textarea>
+
+        <h3>Initial Test Cases</h3>
+        <div class="grid-2">
+            <div><label>Public Case 1 Input</label><textarea name="pub_in_1" rows="2"></textarea></div>
+            <div><label>Public Case 1 Output</label><textarea name="pub_out_1" rows="2"></textarea></div>
+            <div><label>Public Case 2 Input</label><textarea name="pub_in_2" rows="2"></textarea></div>
+            <div><label>Public Case 2 Output</label><textarea name="pub_out_2" rows="2"></textarea></div>
+            <div><label>Hidden Case 1 Input</label><textarea name="hid_in_1" rows="2"></textarea></div>
+            <div><label>Hidden Case 1 Output</label><textarea name="hid_out_1" rows="2"></textarea></div>
+            <div><label>Hidden Case 2 Input</label><textarea name="hid_in_2" rows="2"></textarea></div>
+            <div><label>Hidden Case 2 Output</label><textarea name="hid_out_2" rows="2"></textarea></div>
+        </div>
+        <button class="btn btn-green" type="submit">Save Problem</button>
+    </form>
+</div>
+{% endblock %}
