@@ -1,0 +1,25 @@
+{
+  "name": "codejudge",
+  "version": "1.0.0",
+  "description": "Online Code Judge Platform - 70% MVP (university PBL)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node tests/smoke.js",
+    "reset-db": "node -e \"require('fs').rmSync('data',{recursive:true,force:true})\""
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "codemirror": "^5.65.21",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "private": true
+}

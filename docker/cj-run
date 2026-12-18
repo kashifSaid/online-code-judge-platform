@@ -1,0 +1,11 @@
+#!/bin/sh
+# Usage: cj-run <seconds> <command...>
+# Runs the program with a hard timeout and reports "__CJ_META__ <exit> <ms>" on stderr,
+# so container start-up time is not counted against the program's time limit.
+limit="$1"; shift
+start=$(date +%s%N)
+timeout -s KILL "$limit" "$@"
+code=$?
+end=$(date +%s%N)
+echo "__CJ_META__ $code $(( (end - start) / 1000000 ))" >&2
+exit 0
